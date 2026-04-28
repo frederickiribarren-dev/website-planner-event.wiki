@@ -1,6 +1,6 @@
-# Base de Datos Planner Events
+# Base de Datos Planner Event
 
-Este documento describe la estructura de la base de datos para el sitio web [nombre de la pagina], un sistema para gestionar eventos de baby showers y similares.
+Este documento describe la estructura de la base de datos para la aplicación Planner Event, un sistema para gestionar eventos de baby showers y similares.
 
 ## Diagrama ER (Entidad-Relación)
 
@@ -8,27 +8,40 @@ Este documento describe la estructura de la base de datos para el sitio web [nom
 
 ```
 usuarios (1) -- (N) eventos
+usuarios (1) -- (1) configuracion_usuario
+usuarios (1) -- (N) imagenables
 eventos (1) -- (N) invitados
 eventos (1) -- (N) regalos
-invitados (1) -- (0..1) regalos (reservado_por_invitado_id)
-usuarios (1) -- (1) configuracion_usuario
+eventos (1) -- (N) auditoria_eventos
+eventos (1) -- (N) imagenables
+invitados (1) -- (N) regalos_reservas
+regalos (1) -- (N) regalos_reservas
+regalos (1) -- (N) regalos_historial_cambios
+regalos (1) -- (N) imagenables
+categorias_regalos (1) -- (N) regalos
+imagenables (1) -- (N) imagenes
 ```
 
 - **usuarios**: Entidad central que representa a los usuarios del sistema.
-- **eventos**: Eventos creados por usuarios, relacionados 1:N con usuarios.
-- **invitados**: Personas invitadas a un evento, relacionados 1:N con eventos.
-- **regalos**: Regalos sugeridos o externos para un evento, relacionados 1:N con eventos y opcionalmente con invitados para reservas.
-- **configuracion_usuario**: Configuración personal por usuario, relacionado 1:1 con usuarios.
+- **eventos**: Eventos creados por usuarios.
+- **invitados**: Personas invitadas a un evento.
+- **regalos**: Regalos sugeridos para un evento.
+- **categorias_regalos**: Categorías para clasificar regalos.
+- **configuracion_usuario**: Configuración personal por usuario.
+- **auditoria_eventos**: Registro de cambios en eventos, invitados y regalos.
+- **regalos_historial_cambios**: Historial de modificaciones en regalos.
+- **regalos_reservas**: Reservas de regalos por invitados.
+- **imagenables**: Entidad polimórfica para asociar imágenes a usuarios, eventos o regalos.
+- **imagenes**: Almacena las imágenes asociadas a través de imagenables.
 
-Cardinalidades:
+Cardinalidades principales:
 - Un usuario puede tener múltiples eventos (1:N).
-- Un evento pertenece a un usuario (N:1).
-- Un evento puede tener múltiples invitados (1:N).
-- Un invitado pertenece a un evento (N:1).
-- Un evento puede tener múltiples regalos (1:N).
-- Un regalo pertenece a un evento (N:1).
-- Un regalo puede ser reservado por un invitado (0:1), un invitado puede reservar múltiples regalos (1:N).
 - Un usuario tiene una configuración (1:1).
+- Un evento pertenece a un usuario (N:1).
+- Un evento puede tener múltiples invitados y regalos (1:N).
+- Un invitado puede reservar múltiples regalos (1:N), un regalo puede ser reservado por múltiples invitados (1:N).
+- Un regalo pertenece a un evento y opcionalmente a una categoría (N:1).
+- Las imágenes se asocian polimórficamente a usuarios, eventos o regalos a través de imagenables (1:N).
 
 ## Descripción de tablas y campos
 
@@ -37,187 +50,175 @@ Cardinalidades:
 
 | Columna | Tipo de dato | Restricciones |
 |---------|--------------|---------------|
-| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID())) |
+| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID(), 1)) |
 | nombre | VARCHAR(100) | NOT NULL |
-| email | VARCHAR(255) | UNIQUE NOT NULL |
+| email | VARCHAR(255) | NOT NULL UNIQUE |
 | password_hash | VARCHAR(255) | NOT NULL |
-| telefono | VARCHAR(20) | |
-| fecha_registro | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP |
+| telefono | VARCHAR(20) | NULL |
+| estado | ENUM('Activo', 'Suspendido', 'Eliminado') | NULL DEFAULT 'Activo' |
+| imagen_portada_url | VARCHAR(500) | NULL |
+| ultimo_login | DATETIME | NULL |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
+| deleted_at | TIMESTAMP | NULL |
+
+### categorias_regalos
+**Propósito**: Categorías para clasificar los regalos.
+
+| Columna | Tipo de dato | Restricciones |
+|---------|--------------|---------------|
+| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID(), 1)) |
+| nombre | VARCHAR(100) | NOT NULL UNIQUE |
+| icono_url | VARCHAR(255) | NULL |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
 
 ### eventos
-**Propósito**: Representa los eventos creados por los usuarios, como baby showers.
+**Propósito**: Eventos creados por usuarios.
 
 | Columna | Tipo de dato | Restricciones |
 |---------|--------------|---------------|
-| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID())) |
+| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID(), 1)) |
 | usuario_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES usuarios(id) ON DELETE CASCADE |
-| nombre_bebe | VARCHAR(100) | |
-| genero_bebe | ENUM('Niño', 'Niña', 'Sorpresa') | NOT NULL |
-| fecha_evento | DATE | NOT NULL |
-| hora_evento | TIME | NOT NULL |
-| ubicacion | VARCHAR(500) | |
-| mensaje_invitacion | VARCHAR(1000) | |
-| color_tema | ENUM('Azul', 'Rosa', 'Verde', 'Amarillo', 'Morado', 'Naranja', 'Gris', 'Blanco') | |
-| estado | ENUM('Borrador', 'Activo', 'Finalizado') | DEFAULT 'Borrador' |
-
-### invitados
-**Propósito**: Lista de invitados para cada evento.
-
-| Columna | Tipo de dato | Restricciones |
-|---------|--------------|---------------|
-| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID())) |
-| evento_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES eventos(id) ON DELETE CASCADE |
-| nombre | VARCHAR(100) | NOT NULL |
-| email | VARCHAR(255) | |
-| telefono | VARCHAR(20) | |
-| estado_invitacion | ENUM('Pendiente', 'Enviado', 'Error') | DEFAULT 'Pendiente' |
-| estado_asistencia | ENUM('Sin responder', 'Confirmado', 'Rechazado') | DEFAULT 'Sin responder' |
-| cantidad_asistentes | INT | DEFAULT 1 |
-
-### regalos
-**Propósito**: Regalos sugeridos o externos para los eventos, con posibilidad de reserva por invitados.
-
-| Columna | Tipo de dato | Restricciones |
-|---------|--------------|---------------|
-| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID())) |
-| evento_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES eventos(id) ON DELETE CASCADE |
-| nombre_regalo | VARCHAR(200) | NOT NULL |
-| descripcion | TEXT | |
-| link_referencia | VARCHAR(500) | |
-| reservado_por_invitado_id | BINARY(16) | FOREIGN KEY REFERENCES invitados(id) ON DELETE SET NULL |
-| tipo_regalo | ENUM('Sugerido', 'Externo') | DEFAULT 'Sugerido' |
+| slug | VARCHAR(100) | NOT NULL UNIQUE |
+| nombre_bebe | VARCHAR(100) | NULL |
+| genero_bebe | ENUM('Niño', 'Niña', 'Sorpresa', 'Múltiple') | NOT NULL |
+| fecha_evento | DATETIME | NOT NULL |
+| ubicacion_nombre | VARCHAR(255) | NULL |
+| lat | DOUBLE | NULL |
+| lng | DOUBLE | NULL |
+| mensaje_invitacion | LONGTEXT | NULL |
+| color_tema | VARCHAR(7) | NULL DEFAULT '#60A5FA' |
+| estado | ENUM('Borrador', 'Publicado', 'Finalizado', 'Cancelado') | NULL DEFAULT 'Borrador' |
+| imagen_portada_url | VARCHAR(500) | NULL |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
+| deleted_at | TIMESTAMP | NULL |
 
 ### configuracion_usuario
-**Propósito**: Configuraciones personales de cada usuario.
+**Propósito**: Configuración personal por usuario.
 
 | Columna | Tipo de dato | Restricciones |
 |---------|--------------|---------------|
 | usuario_id | BINARY(16) | PRIMARY KEY, FOREIGN KEY REFERENCES usuarios(id) ON DELETE CASCADE |
-| notificaciones_email | TINYINT(1) | DEFAULT 1 |
-| idioma | CHAR(2) | DEFAULT 'es' |
+| notificaciones_push | BOOLEAN | NULL DEFAULT 1 |
+| notificaciones_email | BOOLEAN | NULL DEFAULT 1 |
+| idioma | CHAR(5) | NULL DEFAULT 'es-CL' |
+| timezone | VARCHAR(50) | NULL DEFAULT 'America/Santiago' |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
 
-## Relaciones clave
+### invitados
+**Propósito**: Personas invitadas a un evento.
 
-Las foreign keys conectan las entidades de la siguiente manera:
+| Columna | Tipo de dato | Restricciones |
+|---------|--------------|---------------|
+| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID(), 1)) |
+| evento_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES eventos(id) ON DELETE CASCADE |
+| nombre | VARCHAR(100) | NOT NULL |
+| email | VARCHAR(255) | NULL |
+| telefono | VARCHAR(20) | NULL |
+| token_acceso | VARCHAR(64) | NULL UNIQUE |
+| estado_invitacion | ENUM('Pendiente', 'Enviado', 'Leído', 'Error') | NULL DEFAULT 'Pendiente' |
+| estado_asistencia | ENUM('Sin responder', 'Confirmado', 'Rechazado') | NULL DEFAULT 'Sin responder' |
+| cantidad_adultos | INT | NULL DEFAULT 1 |
+| cantidad_ninos | INT | NULL DEFAULT 0 |
+| alergias_notas | LONGTEXT | NULL |
+| fecha_confirmacion | DATETIME | NULL |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
+| deleted_at | TIMESTAMP | NULL |
 
-- **eventos.usuario_id** -> **usuarios.id**: Cada evento pertenece a un usuario. Si se elimina un usuario, se eliminan en cascada todos sus eventos.
-- **invitados.evento_id** -> **eventos.id**: Cada invitado pertenece a un evento. Si se elimina un evento, se eliminan en cascada todos sus invitados.
-- **regalos.evento_id** -> **eventos.id**: Cada regalo pertenece a un evento. Si se elimina un evento, se eliminan en cascada todos sus regalos.
-- **regalos.reservado_por_invitado_id** -> **invitados.id**: Un regalo puede ser reservado por un invitado. Si se elimina un invitado, la reserva se establece en NULL.
-- **configuracion_usuario.usuario_id** -> **usuarios.id**: Cada configuración pertenece a un usuario. Si se elimina un usuario, se elimina su configuración.
+### regalos
+**Propósito**: Regalos sugeridos para un evento.
 
-Estas relaciones mantienen la integridad referencial y permiten consultas eficientes entre entidades relacionadas.
+| Columna | Tipo de dato | Restricciones |
+|---------|--------------|---------------|
+| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID(), 1)) |
+| evento_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES eventos(id) ON DELETE CASCADE |
+| categoria_id | BINARY(16) | NULL, FOREIGN KEY REFERENCES categorias_regalos(id) ON DELETE SET NULL |
+| nombre_regalo | VARCHAR(200) | NOT NULL |
+| descripcion | LONGTEXT | NULL |
+| prioridad | ENUM('Baja', 'Media', 'Alta', 'Urgente') | NULL DEFAULT 'Media' |
+| link_referencia | VARCHAR(500) | NULL |
+| precio_estimado | DECIMAL(12,2) | NULL |
+| cantidad_solicitada | INT | NULL DEFAULT 1 |
+| cantidad_completada | INT | NULL DEFAULT 0 |
+| estado | ENUM('Disponible', 'Reservado_Parcial', 'Completado') | NULL DEFAULT 'Disponible' |
+| imagen_portada_url | VARCHAR(500) | NULL |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
+| deleted_at | TIMESTAMP | NULL |
 
-## Reglas de negocio
+### auditoria_eventos
+**Propósito**: Registro de cambios en eventos, invitados y regalos.
 
-### Validaciones
-- Los emails en `usuarios` y `invitados` deben ser únicos donde se especifica.
-- Los ENUMs restringen los valores permitidos para géneros, estados, etc.
-- Campos obligatorios: nombre, email, password_hash en usuarios; usuario_id, genero_bebe, fecha_evento, hora_evento en eventos; evento_id, nombre en invitados; evento_id, nombre_regalo en regalos.
+| Columna | Tipo de dato | Restricciones |
+|---------|--------------|---------------|
+| id | BIGINT | PRIMARY KEY AUTO_INCREMENT |
+| evento_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES eventos(id) ON DELETE CASCADE |
+| entidad_tipo | ENUM('EVENTO', 'INVITADO', 'REGALO', 'RESERVA') | NULL |
+| entidad_id | BINARY(16) | NOT NULL |
+| accion | ENUM('CREAR', 'ACTUALIZAR', 'ELIMINAR', 'CONFIRMACION') | NULL |
+| detalle_cambio | JSON | NULL |
+| usuario_operador | BINARY(16) | NULL |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
 
-### Triggers y procedimientos almacenados
-No se han definido triggers ni procedimientos almacenados en el esquema actual. Se pueden agregar en el futuro para automatizar procesos como:
-- Actualizar estados automáticamente.
-- Enviar notificaciones al cambiar estados de invitaciones.
+### regalos_historial_cambios
+**Propósito**: Historial de modificaciones en regalos.
 
-## Ejemplos de consultas
+| Columna | Tipo de dato | Restricciones |
+|---------|--------------|---------------|
+| id | BIGINT | PRIMARY KEY AUTO_INCREMENT |
+| regalo_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES regalos(id) ON DELETE CASCADE |
+| campo_modificado | VARCHAR(100) | NULL |
+| valor_anterior | LONGTEXT | NULL |
+| valor_nuevo | LONGTEXT | NULL |
+| fecha_cambio | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
 
-### Obtener todos los eventos de un usuario
-```sql
--- Si tienes el UUID como string: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
-SELECT BIN_TO_UUID(id) as id, nombre_bebe, fecha_evento, estado 
-FROM eventos 
-WHERE usuario_id = UUID_TO_BIN('a1b2c3d4-e5f6-7890-abcd-ef1234567890');
-```
+### regalos_reservas
+**Propósito**: Reservas de regalos por invitados.
 
-### Listar invitados confirmados de un evento
-```sql
--- Obtener invitados que confirmaron asistencia
-SELECT BIN_TO_UUID(id) as id, nombre, email, cantidad_asistentes
-FROM invitados 
-WHERE evento_id = UUID_TO_BIN('b2c3d4e5-f6a7-8901-bcde-f12345678901')
-AND estado_asistencia = 'Confirmado';
-```
+| Columna | Tipo de dato | Restricciones |
+|---------|--------------|---------------|
+| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID(), 1)) |
+| regalo_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES regalos(id) ON DELETE CASCADE |
+| invitado_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES invitados(id) ON DELETE CASCADE |
+| cantidad_reservada | INT | NULL DEFAULT 1 |
+| comprobante_url | VARCHAR(500) | NULL |
+| fecha_reserva | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
 
-### Regalos disponibles para reserva en un evento
-```sql
--- Mostrar regalos aún no reservados
-SELECT BIN_TO_UUID(id) as id, nombre_regalo, descripcion, link_referencia
-FROM regalos 
-WHERE evento_id = UUID_TO_BIN('c3d4e5f6-a7b8-9012-cdef-1234567890ab')
-AND reservado_por_invitado_id IS NULL
-ORDER BY nombre_regalo;
-```
+### imagenables
+**Propósito**: Entidad polimórfica para asociar imágenes a usuarios, eventos o regalos.
 
-### Reservar un regalo por un invitado
-```sql
--- Un invitado reserva un regalo
-UPDATE regalos 
-SET reservado_por_invitado_id = UUID_TO_BIN('d4e5f6a7-b8c9-0123-def0-123456789012')
-WHERE id = UUID_TO_BIN('e5f6a7b8-c9d0-1234-ef01-23456789012a')
-AND evento_id = UUID_TO_BIN('c3d4e5f6-a7b8-9012-cdef-1234567890ab');
-```
+| Columna | Tipo de dato | Restricciones |
+|---------|--------------|---------------|
+| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID(), 1)) |
+| usuario_id | BINARY(16) | NULL, FOREIGN KEY REFERENCES usuarios(id) ON DELETE CASCADE |
+| evento_id | BINARY(16) | NULL, FOREIGN KEY REFERENCES eventos(id) ON DELETE CASCADE |
+| regalo_id | BINARY(16) | NULL, FOREIGN KEY REFERENCES regalos(id) ON DELETE CASCADE |
+| descripcion | VARCHAR(255) | NULL |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
 
-### Crear un nuevo evento
-```sql
--- Insertar evento (el id se genera automáticamente en BINARY(16))
-INSERT INTO eventos (usuario_id, nombre_bebe, genero_bebe, fecha_evento, hora_evento, color_tema) 
-VALUES (
-    UUID_TO_BIN('a1b2c3d4-e5f6-7890-abcd-ef1234567890'),
-    'Lucía',
-    'Niña',
-    '2025-06-15',
-    '14:30:00',
-    'Rosa'
-);
+### imagenes
+**Propósito**: Almacena las imágenes asociadas.
 
--- Obtener el ID generado
-SELECT BIN_TO_UUID(id) as evento_id FROM eventos ORDER BY fecha_registro DESC LIMIT 1;
-```
-
-### Obtener configuración de un usuario
-```sql
--- Ver preferencias de notificaciones e idioma
-SELECT u.nombre, u.email, c.notificaciones_email, c.idioma
-FROM usuarios u
-JOIN configuracion_usuario c ON u.id = c.usuario_id
-WHERE u.id = UUID_TO_BIN('a1b2c3d4-e5f6-7890-abcd-ef1234567890');
-```
-
-### Contar invitados por estado para un evento
-```sql
--- Resumen de asistencia
-SELECT 
-    estado_asistencia,
-    COUNT(*) as total,
-    SUM(cantidad_asistentes) as personas_totales
-FROM invitados
-WHERE evento_id = UUID_TO_BIN('c3d4e5f6-a7b8-9012-cdef-1234567890ab')
-GROUP BY estado_asistencia;
-```
-
-### Buscar un usuario por email
-```sql
--- Obtener UUID del usuario por email
-SELECT BIN_TO_UUID(id) as usuario_id, nombre, email, fecha_registro
-FROM usuarios
-WHERE email = 'juan@example.com';
-```
-
-### Actualizar estado de invitación
-```sql
--- Marcar invitación como enviada
-UPDATE invitados
-SET estado_invitacion = 'Enviado'
-WHERE evento_id = UUID_TO_BIN('c3d4e5f6-a7b8-9012-cdef-1234567890ab')
-AND estado_invitacion = 'Pendiente';
-```
-
-## Convenciones de nombres
-
-- **Tablas**: Nombres en español, en minúsculas, plurales (ej: usuarios, eventos).
-- **Columnas**: Nombres en español, en snake_case (ej: usuario_id, fecha_registro).
-- **Claves primarias**: Siempre `id` de tipo BINARY(16) con DEFAULT (UUID_TO_BIN(UUID())).
+| Columna | Tipo de dato | Restricciones |
+|---------|--------------|---------------|
+| id | BINARY(16) | PRIMARY KEY, DEFAULT (UUID_TO_BIN(UUID(), 1)) |
+| imagenable_id | BINARY(16) | NOT NULL, FOREIGN KEY REFERENCES imagenables(id) ON DELETE CASCADE |
+| url | VARCHAR(500) | NOT NULL |
+| nombre_archivo | VARCHAR(255) | NULL |
+| alt_text | VARCHAR(255) | NULL |
+| tipo | VARCHAR(50) | NULL |
+| orden | INT | NULL DEFAULT 0 |
+| metadata | JSON | NULL |
+| is_primary | BOOLEAN | NULL DEFAULT 0 |
+| created_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP |
+| updated_at | TIMESTAMP | NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP |
 - **Claves foráneas**: Nombre de la tabla referenciada seguido de `_id` (ej: usuario_id).
 - **Índices**: Se crean automáticamente en PRIMARY KEY y FOREIGN KEY. Ver OPTIMIZACION.md para índices adicionales.
 - **ENUMs**: Valores en español, capitalizados.
