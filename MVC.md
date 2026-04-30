@@ -1,4 +1,4 @@
-# Estructura MVC — website-planner-event
+# Estructura MVC — website-planner-event (completa)
 
 ## ¿Qué es MVC?
 
@@ -74,17 +74,53 @@ website-planner-event/
 │
 ├── resources/                      ← [V] VISTAS y recursos del frontend
 │   ├── views/                      ← Plantillas Blade (HTML del servidor)
-│   │   ├── layouts/
-│   │   │   └── app.blade.php       (plantilla base con header/footer)
-│   │   ├── eventos/
+│   │   │
+│   │   ├── layouts/                ← Plantillas BASE (esqueleto HTML completo)
+│   │   │   ├── app.blade.php       (layout autenticado: con navbar + sidebar + footer)
+│   │   │   └── guest.blade.php     (layout público: para login y registro, sin menú)
+│   │   │
+│   │   ├── components/             ← COMPONENTES REUTILIZABLES
+│   │   │   ├── header.blade.php    (barra superior con logo y menú de usuario)
+│   │   │   ├── navbar.blade.php    (navegación principal)
+│   │   │   ├── footer.blade.php    (pie de página)
+│   │   │   ├── sidebar.blade.php   (menú lateral, si aplica)
+│   │   │   ├── alert.blade.php     (mensajes de éxito/error/advertencia)
+│   │   │   ├── modal.blade.php     (ventana emergente genérica)
+│   │   │   ├── card-evento.blade.php    (tarjeta resumen de evento)
+│   │   │   ├── card-regalo.blade.php    (tarjeta resumen de regalo)
+│   │   │   ├── card-invitado.blade.php  (tarjeta resumen de invitado)
+│   │   │   ├── badge-estado.blade.php   (etiqueta de estado: Publicado, Borrador...)
+│   │   │   └── pagination.blade.php     (controles de paginación)
+│   │   │
+│   │   ├── partials/               ← FRAGMENTOS pequeños (secciones de páginas)
+│   │   │   ├── _hero.blade.php     (sección hero/banner de portada)
+│   │   │   ├── _stats.blade.php    (estadísticas del evento)
+│   │   │   └── _empty-state.blade.php (mensaje "no hay datos" reutilizable)
+│   │   │
+│   │   ├── auth/                   ← Páginas de autenticación
+│   │   │   ├── login.blade.php
+│   │   │   └── register.blade.php
+│   │   │
+│   │   ├── eventos/                ← Páginas del módulo Eventos
+│   │   │   ├── index.blade.php     (listado de eventos del usuario)
+│   │   │   ├── show.blade.php      (detalle de un evento)
+│   │   │   ├── create.blade.php    (formulario crear evento)
+│   │   │   └── edit.blade.php      (formulario editar evento)
+│   │   │
+│   │   ├── invitados/              ← Páginas del módulo Invitados
 │   │   │   ├── index.blade.php
 │   │   │   ├── show.blade.php
 │   │   │   └── create.blade.php
-│   │   └── auth/
-│   │       ├── login.blade.php
-│   │       └── register.blade.php
-│   ├── css/                        ← Estilos (si usas Vite)
-│   └── js/                         ← JavaScript del frontend
+│   │   │
+│   │   ├── regalos/                ← Páginas del módulo Regalos
+│   │   │   ├── index.blade.php
+│   │   │   ├── show.blade.php
+│   │   │   └── create.blade.php
+│   │   │
+│   │   └── dashboard.blade.php     ← Panel principal del usuario
+│   │
+│   ├── css/                        ← Estilos fuente (compilados por Vite)
+│   └── js/                         ← JavaScript del frontend (compilado por Vite)
 │
 ├── config/                         ← Archivos de configuración
 │   ├── app.php                     (nombre app, zona horaria, idioma)
