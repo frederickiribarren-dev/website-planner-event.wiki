@@ -1,8 +1,8 @@
-# Estructura MVC — website-planner-event (completa)
+# Estructura MVC — website-planner-event (actualizado)
 
-## ¿Qué es MVC?
+## Que es MVC?
 
-| Capa | Qué hace |
+| Capa | Que hace |
 |---|---|
 | **M** — Model | Representa los datos y las reglas del negocio. Se comunica con la base de datos. |
 | **V** — View | Lo que ve el usuario (HTML, JSON, vistas Blade). |
@@ -15,168 +15,378 @@
 ```
 website-planner-event/
 │
-├── app/                            ← CEREBRO de la aplicación
+├── app/                                    ← CEREBRO de la aplicacion
 │   │
 │   ├── Http/
-│   │   ├── Controllers/            ← [C] CONTROLADORES
-│   │   │   ├── AuthController.php
-│   │   │   ├── EventoController.php
-│   │   │   ├── InvitadoController.php
-│   │   │   ├── RegaloController.php
-│   │   │   ├── ReservaController.php
-│   │   │   ├── ImagenController.php
-│   │   │   ├── CategoriaController.php
-│   │   │   └── UsuarioController.php
+│   │   ├── Controllers/                    ← [C] CONTROLADORES
+│   │   │   ├── Auth/                       ← Controladores de autenticacion (Breeze)
+│   │   │   │   ├── AuthenticatedSessionController.php   (login / logout)
+│   │   │   │   ├── ConfirmablePasswordController.php    (confirmar contraseña)
+│   │   │   │   ├── EmailVerificationNotificationController.php (reenviar verificacion)
+│   │   │   │   ├── EmailVerificationPromptController.php      (vista de verificacion)
+│   │   │   │   ├── NewPasswordController.php            (nueva contraseña)
+│   │   │   │   ├── PasswordController.php               (actualizar contraseña)
+│   │   │   │   ├── PasswordResetLinkController.php      (enviar link de reset)
+│   │   │   │   ├── RegisteredUserController.php         (registro de usuario)
+│   │   │   │   └── VerifyEmailController.php            (verificar email)
+│   │   │   │
+│   │   │   ├── Controller.php              (clase base)
+│   │   │   ├── DashboardController.php     (panel principal del usuario)
+│   │   │   ├── EventoController.php        (CRUD de eventos + wizard multi-step)
+│   │   │   ├── InvitadoController.php      (gestion de invitados + importacion)
+│   │   │   ├── ListaInvitadoController.php (listas de invitados: CRUD + asignar)
+│   │   │   ├── ProfileController.php       (perfil del usuario: editar, eliminar)
+│   │   │   └── RegaloController.php        (catalogo, listas y gestion de regalos)
 │   │   │
-│   │   ├── Middleware/             ← Filtros que se ejecutan ANTES del controlador
-│   │   │   ├── Authenticate.php    (verifica si el usuario está logueado)
-│   │   │   └── CheckEventOwner.php (verifica si el evento pertenece al usuario)
+│   │   ├── Middleware/                     ← Filtros antes del controlador
+│   │   │   └── .gitkeep                    (sin middleware custom actualmente)
 │   │   │
-│   │   └── Requests/               ← Validaciones de formularios/API
-│   │       ├── StoreEventoRequest.php
-│   │       ├── StoreInvitadoRequest.php
-│   │       ├── StoreRegaloRequest.php
-│   │       └── UpdateEventoRequest.php
+│   │   └── Requests/                       ← Validaciones de formularios
+│   │       ├── Auth/
+│   │       │   └── LoginRequest.php        (validacion de login)
+│   │       └── ProfileUpdateRequest.php    (validacion de perfil)
 │   │
-│   ├── Models/                     ← [M] MODELOS (una clase por tabla)
-│   │   ├── Usuario.php
-│   │   ├── Evento.php
-│   │   ├── Invitado.php
-│   │   ├── Regalo.php
-│   │   ├── RegalosReserva.php
-│   │   ├── RegalosHistorialCambio.php
-│   │   ├── AuditoriaEvento.php
-│   │   ├── CategoriaRegalo.php
-│   │   ├── Imagenable.php
-│   │   ├── Imagen.php
-│   │   └── ConfiguracionUsuario.php
+│   ├── Models/                             ← [M] MODELOS (una clase por tabla)
+│   │   ├── CategoriaRegalo.php             (categorias: Ropa, Utensilios, etc.)
+│   │   ├── Evento.php                      (evento principal del usuario)
+│   │   ├── Invitado.php                    (invitado de un evento)
+│   │   ├── ListaInvitado.php               (lista agrupadora de invitados)
+│   │   ├── ListaRegalo.php                 (lista agrupadora de regalos)
+│   │   ├── Regalo.php                      (regalo individual del catalogo)
+│   │   └── User.php                        (usuario del sistema)
 │   │
-│   ├── Services/                   ← Lógica de negocio compleja (opcional pero recomendado)
-│   │   ├── EventoService.php       (crear evento, calcular asistentes, etc.)
-│   │   ├── InvitacionService.php   (enviar emails, generar tokens)
-│   │   └── RegaloService.php       (calcular disponibilidad, reservas)
+│   ├── Providers/                          ← Configuracion e inyeccion de dependencias
+│   │   └── AppServiceProvider.php
 │   │
-│   └── Providers/                  ← Configuración e inyección de dependencias
-│       └── AppServiceProvider.php
+│   ├── Services/                           ← Logica de negocio compleja
+│   │   └── .gitkeep                        (sin servicios custom actualmente)
+│   │
+│   └── View/                               ← Clases PHP de componentes Blade
+│       └── Components/
+│           ├── AppLayout.php               (layout autenticado)
+│           └── GuestLayout.php             (layout publico / invitado)
 │
-├── database/                       ← Todo lo relacionado con la base de datos
-│   ├── migrations/                 ← Archivos PHP para crear/modificar tablas
-│   ├── seeders/                    ← Datos de prueba (usuarios demo, categorías, etc.)
+├── database/                               ← Todo lo relacionado con la base de datos
+│   ├── factories/                          ← Factories para tests
+│   │   └── UserFactory.php
+│   │
+│   ├── migrations/                         ← Archivos PHP para crear/modificar tablas
+│   │   ├── create_usuarios_table.php
+│   │   ├── create_eventos_table.php
+│   │   ├── create_invitados_table.php
+│   │   ├── create_regalos_table.php
+│   │   ├── create_categorias_regalos_table.php
+│   │   ├── create_regalos_reservas_table.php
+│   │   ├── create_regalos_historial_cambios_table.php
+│   │   ├── create_auditoria_eventos_table.php
+│   │   ├── create_configuracion_usuario_table.php
+│   │   ├── create_imagenes_table.php
+│   │   ├── create_imagenables_table.php
+│   │   ├── create_listas_invitados_table.php
+│   │   └── create_listas_regalos_table.php
+│   │
+│   ├── seeders/                            ← Datos de prueba
 │   │   ├── DatabaseSeeder.php
-│   │   ├── UsuarioSeeder.php
-│   │   └── CategoriaRegaloSeeder.php
-│   └── schema.sql                  ← Tu esquema SQL para importar en phpMyAdmin
-│
-├── routes/                         ← Define las URLs de la aplicación
-│   ├── web.php                     ← Rutas para páginas web (con sesión)
-│   ├── api.php                     ← Rutas para API REST (con token)
-│   └── console.php                 ← Comandos personalizados de Artisan
-│
-├── resources/                      ← [V] VISTAS y recursos del frontend
-│   ├── views/                      ← Plantillas Blade (HTML del servidor)
-│   │   │
-│   │   ├── layouts/                ← Plantillas BASE (esqueleto HTML completo)
-│   │   │   ├── app.blade.php       (layout autenticado: con navbar + sidebar + footer)
-│   │   │   └── guest.blade.php     (layout público: para login y registro, sin menú)
-│   │   │
-│   │   ├── components/             ← COMPONENTES REUTILIZABLES
-│   │   │   ├── header.blade.php    (barra superior con logo y menú de usuario)
-│   │   │   ├── navbar.blade.php    (navegación principal)
-│   │   │   ├── footer.blade.php    (pie de página)
-│   │   │   ├── sidebar.blade.php   (menú lateral, si aplica)
-│   │   │   ├── alert.blade.php     (mensajes de éxito/error/advertencia)
-│   │   │   ├── modal.blade.php     (ventana emergente genérica)
-│   │   │   ├── card-evento.blade.php    (tarjeta resumen de evento)
-│   │   │   ├── card-regalo.blade.php    (tarjeta resumen de regalo)
-│   │   │   ├── card-invitado.blade.php  (tarjeta resumen de invitado)
-│   │   │   ├── badge-estado.blade.php   (etiqueta de estado: Publicado, Borrador...)
-│   │   │   └── pagination.blade.php     (controles de paginación)
-│   │   │
-│   │   ├── partials/               ← FRAGMENTOS pequeños (secciones de páginas)
-│   │   │   ├── _hero.blade.php     (sección hero/banner de portada)
-│   │   │   ├── _stats.blade.php    (estadísticas del evento)
-│   │   │   └── _empty-state.blade.php (mensaje "no hay datos" reutilizable)
-│   │   │
-│   │   ├── auth/                   ← Páginas de autenticación
-│   │   │   ├── login.blade.php
-│   │   │   └── register.blade.php
-│   │   │
-│   │   ├── eventos/                ← Páginas del módulo Eventos
-│   │   │   ├── index.blade.php     (listado de eventos del usuario)
-│   │   │   ├── show.blade.php      (detalle de un evento)
-│   │   │   ├── create.blade.php    (formulario crear evento)
-│   │   │   └── edit.blade.php      (formulario editar evento)
-│   │   │
-│   │   ├── invitados/              ← Páginas del módulo Invitados
-│   │   │   ├── index.blade.php
-│   │   │   ├── show.blade.php
-│   │   │   └── create.blade.php
-│   │   │
-│   │   ├── regalos/                ← Páginas del módulo Regalos
-│   │   │   ├── index.blade.php
-│   │   │   ├── show.blade.php
-│   │   │   └── create.blade.php
-│   │   │
-│   │   └── dashboard.blade.php     ← Panel principal del usuario
+│   │   └── RegaloSeeder.php                (catalogo de regalos predefinidos)
 │   │
-│   ├── css/                        ← Estilos fuente (compilados por Vite)
-│   └── js/                         ← JavaScript del frontend (compilado por Vite)
+│   └── schema.sql                          ← Esquema SQL para importar
 │
-├── config/                         ← Archivos de configuración
-│   ├── app.php                     (nombre app, zona horaria, idioma)
-│   ├── auth.php                    (guards, providers de autenticación)
-│   ├── database.php                (conexiones a DB)
-│   └── mail.php                    (configuración de emails)
+├── routes/                                 ← Define las URLs de la aplicacion
+│   ├── web.php                             ← Rutas para paginas web (con sesion)
+│   ├── auth.php                            ← Rutas de autenticacion (Breeze)
+│   └── console.php                         ← Comandos personalizados de Artisan
 │
-├── storage/                        ← Archivos generados por la app
+├── resources/                              ← [V] VISTAS y recursos del frontend
+│   ├── views/                              ← Plantillas Blade
+│   │   │
+│   │   ├── layouts/                        ← Plantillas BASE (esqueleto HTML completo)
+│   │   │   ├── app.blade.php               (layout autenticado: sidebar + contenido)
+│   │   │   ├── guest.blade.php             (layout para login/registro, sin menu)
+│   │   │   ├── public.blade.php            (layout publico: landing page)
+│   │   │   └── navigation.blade.php        (navegacion responsive del dashboard)
+│   │   │
+│   │   ├── components/                     ← COMPONENTES REUTILIZABLES Blade
+│   │   │   ├── application-logo.blade.php  (logo de la aplicacion)
+│   │   │   ├── auth-session-status.blade.php (estado de sesion)
+│   │   │   ├── button.blade.php            (boton con variantes: primary, login, etc.)
+│   │   │   ├── danger-button.blade.php     (boton de accion peligrosa)
+│   │   │   ├── dropdown.blade.php          (menu desplegable con Alpine.js)
+│   │   │   ├── dropdown-link.blade.php     (enlace dentro de dropdown)
+│   │   │   ├── footer.blade.php            (pie de pagina)
+│   │   │   ├── header.blade.php            (barra superior publica)
+│   │   │   ├── input-error.blade.php       (mensajes de error de campo)
+│   │   │   ├── input-label.blade.php       (etiqueta de campo)
+│   │   │   ├── invitado-layout.blade.php   (layout para vista publica de invitado)
+│   │   │   ├── login-modal.blade.php       (modal de inicio de sesion)
+│   │   │   ├── modal.blade.php             (modal generico)
+│   │   │   ├── nav-link.blade.php          (enlace de navegacion del sidebar)
+│   │   │   ├── navbar.blade.php            (barra de navegacion)
+│   │   │   ├── primary-button.blade.php    (boton primario)
+│   │   │   ├── register-modal.blade.php    (modal de registro)
+│   │   │   ├── responsive-nav-link.blade.php (enlace de navegacion responsive)
+│   │   │   ├── secondary-button.blade.php  (boton secundario)
+│   │   │   └── text-input.blade.php        (campo de texto)
+│   │   │
+│   │   ├── partials/                       ← FRAGMENTOS de la landing page
+│   │   │   ├── hero.blade.php              (seccion hero/banner principal)
+│   │   │   ├── como-funciona.blade.php     (seccion "Como funciona")
+│   │   │   ├── mision-vision.blade.php     (seccion mision y vision)
+│   │   │   ├── testimonios.blade.php       (seccion de testimonios)
+│   │   │   ├── faq.blade.php               (preguntas frecuentes)
+│   │   │   ├── eventosCreados.blade.php    (contador de eventos creados)
+│   │   │   └── sidebar.blade.php           (menu lateral del dashboard)
+│   │   │
+│   │   ├── auth/                           ← Paginas de autenticacion
+│   │   │   ├── login.blade.php             (pagina de login)
+│   │   │   ├── register.blade.php          (pagina de registro)
+│   │   │   ├── confirm-password.blade.php  (confirmar contraseña)
+│   │   │   ├── forgot-password.blade.php   (recuperar contraseña)
+│   │   │   ├── reset-password.blade.php    (restablecer contraseña)
+│   │   │   ├── verify-email.blade.php      (verificar email)
+│   │   │   └── partials/
+│   │   │       ├── login-form.blade.php    (formulario de login reutilizable)
+│   │   │       └── register-form.blade.php (formulario de registro reutilizable)
+│   │   │
+│   │   ├── eventos/                        ← Paginas del modulo Eventos
+│   │   │   ├── create.blade.php            (wizard crear evento)
+│   │   │   ├── edit.blade.php              (editar evento)
+│   │   │   ├── show.blade.php              (detalle del evento)
+│   │   │   ├── invitaciones.blade.php      (gestion de invitaciones)
+│   │   │   └── partials/                   ← Parciales del wizard y modales
+│   │   │       ├── step1.blade.php         (paso 1: datos basicos)
+│   │   │       ├── step2.blade.php         (paso 2: fecha y lugar)
+│   │   │       ├── step3.blade.php         (paso 3: detalles adicionales)
+│   │   │       ├── step4.blade.php         (paso 4: invitacion)
+│   │   │       ├── step5.blade.php         (paso 5: confirmacion/resumen)
+│   │   │       ├── scripts.blade.php       (JS del wizard multi-step)
+│   │   │       ├── modal-confirmacion.blade.php (modal confirmar creacion)
+│   │   │       ├── modal-cancelar.blade.php     (modal cancelar creacion)
+│   │   │       └── modal-eliminar.blade.php     (modal eliminar evento)
+│   │   │
+│   │   ├── invitados/                      ← Paginas del modulo Invitados
+│   │   │   ├── creacion-invitacion.blade.php   (panel principal de invitados)
+│   │   │   ├── listas/
+│   │   │   │   ├── show.blade.php          (detalle de lista de invitados)
+│   │   │   │   └── edit.blade.php          (editar lista de invitados)
+│   │   │   └── partials/
+│   │   │       ├── modal-seleccion.blade.php   (modal seleccionar metodo)
+│   │   │       ├── modal-manual.blade.php      (modal agregar invitado manual)
+│   │   │       └── modal-importar.blade.php    (modal importar desde archivo)
+│   │   │
+│   │   ├── regalos/                        ← Paginas del modulo Regalos
+│   │   │   ├── creacion-lista-regalos.blade.php    (catalogo + crear lista)
+│   │   │   ├── propuestas-proximamente.blade.php   (seccion "proximamente")
+│   │   │   └── partials/
+│   │   │       ├── modal-crear-regalo.blade.php    (modal crear regalo custom)
+│   │   │       ├── modal-detalle-regalo.blade.php  (modal ver detalle de regalo)
+│   │   │       ├── modal-ver-lista.blade.php       (modal ver lista completa)
+│   │   │       ├── scripts.blade.php               (JS del modulo regalos)
+│   │   │       └── toast-notifications.blade.php   (notificaciones toast)
+│   │   │
+│   │   ├── invitacionDashboard/            ← Vistas publicas para el invitado
+│   │   │   ├── confirmacion.blade.php      (pagina de confirmacion de asistencia)
+│   │   │   └── mesa-regalos.blade.php      (mesa de regalos del evento)
+│   │   │
+│   │   ├── profile/                        ← Paginas de perfil de usuario
+│   │   │   ├── edit.blade.php              (editar perfil)
+│   │   │   ├── configuration.blade.php     (configuracion de cuenta)
+│   │   │   └── partials/
+│   │   │       ├── update-profile-information-form.blade.php (form datos personales)
+│   │   │       ├── update-password-form.blade.php            (form cambiar password)
+│   │   │       └── delete-user-form.blade.php                (form eliminar cuenta)
+│   │   │
+│   │   ├── contact/                        ← Formulario de contacto
+│   │   │   └── form-contact.blade.php
+│   │   │
+│   │   ├── dashboard.blade.php             ← Panel principal del usuario
+│   │   └── home.blade.php                  ← Landing page
+│   │
+│   ├── css/                                ← Estilos fuente (compilados por Vite)
+│   │   └── app.css
+│   │
+│   └── js/                                 ← JavaScript del frontend (compilado por Vite)
+│       ├── app.js
+│       └── bootstrap.js
+│
+├── config/                                 ← Archivos de configuracion
+│   ├── app.php                             (nombre app, zona horaria, idioma)
+│   ├── auth.php                            (guards, providers de autenticacion)
+│   ├── cache.php                           (drivers de cache)
+│   ├── database.php                        (conexiones a DB)
+│   ├── filesystems.php                     (discos de almacenamiento)
+│   ├── logging.php                         (canales de log)
+│   ├── mail.php                            (configuracion de emails)
+│   ├── queue.php                           (colas de trabajo)
+│   ├── services.php                        (servicios de terceros)
+│   └── session.php                         (configuracion de sesiones)
+│
+├── storage/                                ← Archivos generados por la app
 │   ├── app/
-│   │   └── public/                 ← Imágenes subidas por usuarios
+│   │   └── public/                         ← Imagenes subidas por usuarios
 │   └── logs/
-│       └── laravel.log             ← Errores y logs del sistema
+│       └── laravel.log                     ← Errores y logs del sistema
 │
-├── tests/                          ← Pruebas automatizadas
-│   ├── Feature/                    ← Pruebas de endpoints/flujos completos
-│   │   ├── EventoTest.php
-│   │   └── AuthTest.php
-│   └── Unit/                       ← Pruebas de funciones específicas
-│       └── RegaloServiceTest.php
+├── tests/                                  ← Pruebas automatizadas (Pest)
+│   ├── Feature/                            ← Pruebas de endpoints/flujos completos
+│   │   ├── Auth/
+│   │   │   ├── AuthenticationTest.php      (login / logout)
+│   │   │   ├── EmailVerificationTest.php   (verificacion de email)
+│   │   │   ├── PasswordConfirmationTest.php (confirmar contraseña)
+│   │   │   ├── PasswordResetTest.php       (reset de contraseña)
+│   │   │   ├── PasswordUpdateTest.php      (actualizar contraseña)
+│   │   │   └── RegistrationTest.php        (registro de usuario)
+│   │   ├── ExampleTest.php
+│   │   └── ProfileTest.php                 (perfil de usuario)
+│   │
+│   ├── Unit/                               ← Pruebas unitarias
+│   │   └── ExampleTest.php
+│   │
+│   ├── Pest.php                            ← Configuracion de Pest
+│   └── TestCase.php                        ← Clase base de tests
 │
-├── public/                         ← Único directorio público (apunta el servidor aquí)
-│   └── index.php                   (punto de entrada de toda la app)
+├── public/                                 ← Unico directorio publico
+│   ├── index.php                           (punto de entrada de toda la app)
+│   ├── img/                                ← Imagenes estaticas
+│   │   ├── hero-img/                       (imagenes del hero/carousel)
+│   │   ├── login-register.png
+│   │   ├── mision-img.jpg
+│   │   └── vision-img.jpg
+│   ├── .htaccess
+│   ├── favicon.ico
+│   └── robots.txt
 │
-├── .env                            ← Variables de entorno (DB, claves, emails)
-└── composer.json                   ← Dependencias PHP del proyecto
+├── .env                                    ← Variables de entorno (DB, claves)
+├── composer.json                           ← Dependencias PHP
+├── package.json                            ← Dependencias Node.js (Vite, Tailwind)
+└── vite.config.js                          ← Configuracion de Vite
 ```
 
 ---
 
-## Flujo de una petición MVC
+## Relaciones entre Modelos
 
 ```
-Usuario hace una petición (ej: GET /eventos/5)
-        │
-        ▼
-   routes/web.php          ← Ruta define qué controller la maneja
-        │
-        ▼
-   Middleware/             ← ¿Está logueado? ¿Tiene permiso?
-        │
-        ▼
-   EventoController.php   ← [C] Recibe la petición
-        │
-        ▼
-   Evento.php (Model)     ← [M] Consulta la base de datos
-        │
-        ▼
-   show.blade.php (View)  ← [V] Muestra el resultado al usuario
+User (usuarios)
+ ├── hasMany → Evento
+ └── hasMany → ListaRegalo
+
+Evento (eventos)
+ ├── belongsTo → User
+ ├── hasMany   → Invitado
+ └── hasMany   → ListaInvitado
+
+ListaInvitado (listas_invitados)
+ ├── belongsTo → Evento
+ └── hasMany   → Invitado
+
+Invitado (invitados)
+ ├── belongsTo → Evento
+ └── belongsTo → ListaInvitado
+
+ListaRegalo (listas_regalos)
+ ├── belongsTo → User
+ └── hasMany   → Regalo
+
+Regalo (regalos)
+ ├── belongsTo → ListaRegalo
+ └── belongsTo → CategoriaRegalo
+
+CategoriaRegalo (categorias_regalos)
+ └── hasMany → Regalo
 ```
+
+---
+
+## Flujo de una peticion MVC
+
+```
+Usuario hace una peticion (ej: GET /eventos/5)
+        │
+        ▼
+   routes/web.php              ← Ruta define que controller la maneja
+        │
+        ▼
+   Middleware (auth, etc.)     ← Esta logueado? Tiene permiso?
+        │
+        ▼
+   EventoController.php       ← [C] Recibe la peticion
+        │
+        ▼
+   Evento.php (Model)         ← [M] Consulta la base de datos
+        │
+        ▼
+   show.blade.php (View)      ← [V] Muestra el resultado al usuario
+```
+
+---
+
+## Modulos principales y sus archivos
+
+### Modulo Eventos
+| Capa | Archivo |
+|---|---|
+| Controller | [EventoController.php](file:///home/frederickiribarren/website-planner-event-main/app/Http/Controllers/EventoController.php) |
+| Model | [Evento.php](file:///home/frederickiribarren/website-planner-event-main/app/Models/Evento.php) |
+| Vistas | [create.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/eventos/create.blade.php), [show.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/eventos/show.blade.php), [edit.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/eventos/edit.blade.php) |
+| JS | [scripts.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/eventos/partials/scripts.blade.php) (wizard multi-step) |
+
+### Modulo Invitados
+| Capa | Archivo |
+|---|---|
+| Controllers | [InvitadoController.php](file:///home/frederickiribarren/website-planner-event-main/app/Http/Controllers/InvitadoController.php), [ListaInvitadoController.php](file:///home/frederickiribarren/website-planner-event-main/app/Http/Controllers/ListaInvitadoController.php) |
+| Models | [Invitado.php](file:///home/frederickiribarren/website-planner-event-main/app/Models/Invitado.php), [ListaInvitado.php](file:///home/frederickiribarren/website-planner-event-main/app/Models/ListaInvitado.php) |
+| Vistas | [creacion-invitacion.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/invitados/creacion-invitacion.blade.php), [show.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/invitados/listas/show.blade.php), [edit.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/invitados/listas/edit.blade.php) |
+| Modales | [modal-seleccion.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/invitados/partials/modal-seleccion.blade.php), [modal-manual.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/invitados/partials/modal-manual.blade.php), [modal-importar.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/invitados/partials/modal-importar.blade.php) |
+
+### Modulo Regalos
+| Capa | Archivo |
+|---|---|
+| Controller | [RegaloController.php](file:///home/frederickiribarren/website-planner-event-main/app/Http/Controllers/RegaloController.php) |
+| Models | [Regalo.php](file:///home/frederickiribarren/website-planner-event-main/app/Models/Regalo.php), [ListaRegalo.php](file:///home/frederickiribarren/website-planner-event-main/app/Models/ListaRegalo.php), [CategoriaRegalo.php](file:///home/frederickiribarren/website-planner-event-main/app/Models/CategoriaRegalo.php) |
+| Vistas | [creacion-lista-regalos.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/regalos/creacion-lista-regalos.blade.php), [propuestas-proximamente.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/regalos/propuestas-proximamente.blade.php) |
+| JS | [scripts.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/regalos/partials/scripts.blade.php) |
+| Modales | [modal-crear-regalo.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/regalos/partials/modal-crear-regalo.blade.php), [modal-detalle-regalo.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/regalos/partials/modal-detalle-regalo.blade.php), [modal-ver-lista.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/regalos/partials/modal-ver-lista.blade.php) |
+
+### Modulo Dashboard
+| Capa | Archivo |
+|---|---|
+| Controller | [DashboardController.php](file:///home/frederickiribarren/website-planner-event-main/app/Http/Controllers/DashboardController.php) |
+| Vista | [dashboard.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/dashboard.blade.php) |
+
+### Modulo Perfil
+| Capa | Archivo |
+|---|---|
+| Controller | [ProfileController.php](file:///home/frederickiribarren/website-planner-event-main/app/Http/Controllers/ProfileController.php) |
+| Request | [ProfileUpdateRequest.php](file:///home/frederickiribarren/website-planner-event-main/app/Http/Requests/ProfileUpdateRequest.php) |
+| Vistas | [edit.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/profile/edit.blade.php), [configuration.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/profile/configuration.blade.php) |
+
+### Modulo Invitacion Publica (vista del invitado)
+| Capa | Archivo |
+|---|---|
+| Vistas | [confirmacion.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/invitacionDashboard/confirmacion.blade.php), [mesa-regalos.blade.php](file:///home/frederickiribarren/website-planner-event-main/resources/views/invitacionDashboard/mesa-regalos.blade.php) |
+
+---
+
+## Tecnologias utilizadas
+
+| Tecnologia | Uso |
+|---|---|
+| Laravel 11 | Framework backend PHP |
+| Blade | Motor de plantillas |
+| Tailwind CSS | Framework de estilos utility-first |
+| Alpine.js | Interactividad ligera en el frontend |
+| Vite | Bundler y dev server para assets |
+| MySQL | Base de datos relacional |
+| Pest | Framework de testing |
+| Laravel Breeze | Scaffolding de autenticacion |
 
 ---
 
 ## Carpetas que NO debes tocar (las maneja Laravel)
 - `vendor/` — dependencias instaladas por Composer
-- `bootstrap/cache/` — caché interna del framework
-- `storage/framework/` — sesiones y caché del framework
+- `bootstrap/cache/` — cache interna del framework
+- `storage/framework/` — sesiones y cache del framework
+- `node_modules/` — dependencias instaladas por npm
 
 > [!TIP]
-> Para este proyecto lo más importante es crear primero los **Modelos** (uno por tabla) y los **Controllers** con sus **Requests** de validación. Los **Services** se añaden cuando la lógica de negocio se vuelve compleja.
+> Para este proyecto lo mas importante es mantener la coherencia entre los Modelos (uno por tabla), los Controllers con sus Requests de validacion, y las Vistas organizadas por modulo con sus partials y modales separados.
