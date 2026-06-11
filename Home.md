@@ -19,27 +19,27 @@ Todo lo que necesitas para levantar el proyecto en tu entorno local.
 
 ### 2. Guía de Uso (Manual de Usuario)
 Cómo utilizar las principales funcionalidades de la plataforma.
-* [Registro e Inicio de Sesión](wiki/uso-auth)
-* [Cómo Crear y Gestionar un Evento](wiki/uso-eventos)
-* [Gestión de Invitados y Listas](wiki/uso-invitados)
-* [Gestión de Regalos y Reservas](wiki/uso-regalos)
+* [Registro e Inicio de Sesión](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Gu%C3%ADa-de-Uso-(Manual-de-Usuario))
+* [Cómo Crear y Gestionar un Evento](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Gu%C3%ADa-de-Uso-(Manual-de-Usuario))
+* [Gestión de Invitados y Listas](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Gu%C3%ADa-de-Uso-(Manual-de-Usuario))
+* [Gestión de Regalos y Reservas](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Gu%C3%ADa-de-Uso-(Manual-de-Usuario))
 
 ### 3. Arquitectura y Diseño Técnico
 Documentación técnica profunda para desarrolladores.
-* [Estructura MVC y Flujo de Peticiones](wiki/arquitectura-mvc) *(Mapeo de Controladores, Modelos y Vistas)*
-* [Esquema de Base de Datos (Modelo ER)](wiki/arquitectura-db) *(Tablas, Relaciones y Diccionario de Datos)*
-* [Componentes de Interfaz de Usuario (Blade & Tailwind)](wiki/componentes-ui)
-* [Estructura del Wizard de Eventos (Multi-step)](wiki/wizard-eventos)
+* [Estructura MVC y Flujo de Peticiones](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Arquitectura-y-Dise%C3%B1o-T%C3%A9cnico) *(Mapeo de Controladores, Modelos y Vistas)*
+* [Esquema de Base de Datos (Modelo ER)](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Arquitectura-y-Dise%C3%B1o-T%C3%A9cnico) *(Tablas, Relaciones y Diccionario de Datos)*
+* [Componentes de Interfaz de Usuario (Blade & Tailwind)](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Arquitectura-y-Dise%C3%B1o-T%C3%A9cnico)
+* [Estructura del Wizard de Eventos (Multi-step)](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Arquitectura-y-Dise%C3%B1o-T%C3%A9cnico)
 
 ### 4. Pruebas y Testing
-* [Ejecutar Pruebas Unitarias y de Integración (Pest)](wiki/testing)
-* [Cobertura de Pruebas](wiki/coverage)
+* [Ejecutar Pruebas Unitarias y de Integración (Pest)](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Pruebas-y-Testing)
+* [Cobertura de Pruebas](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Pruebas-y-Testing)
 
 ### 5. Guía de Contribución
 ¿Quieres colaborar con el proyecto? Empieza por aquí.
-* [Flujo de Trabajo con Git (Ramas y PRs)](wiki/contribucion)
-* [Estándares de Código (PSR-12, ESLint)](wiki/estandares)
-* [Cómo Reportar Errores (Issues)](wiki/reportar-errores)
+* [Flujo de Trabajo con Git (Ramas y PRs)](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Gu%C3%ADa-de-Contribuci%C3%B3n)
+* [Estándares de Código (PSR-12, ESLint)](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Gu%C3%ADa-de-Contribuci%C3%B3n)
+* [Cómo Reportar Errores (Issues)](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Gu%C3%ADa-de-Contribuci%C3%B3n)
 
 ---
 
