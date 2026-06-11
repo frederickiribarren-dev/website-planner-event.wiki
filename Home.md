@@ -13,9 +13,9 @@ Utiliza los siguientes enlaces para navegar por las diferentes secciones de nues
 ### 1. Empezando (Getting Started)
 Todo lo que necesitas para levantar el proyecto en tu entorno local.
 * [Requisitos Previos y Entorno](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Empezando-(Getting-Started))
-* [Guía de Instalación Paso a Paso](wiki/Empezando (Getting Started))
-* [Configuración de Base de Datos y Variables de Entorno (.env)](wiki/Empezando (Getting Started))
-* [Comandos Útiles de Artisan y NPM](wiki/Empezando (Getting Started))
+* [Guía de Instalación Paso a Paso](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Empezando-(Getting-Started))
+* [Configuración de Base de Datos y Variables de Entorno (.env)](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Empezando-(Getting-Started))
+* [Comandos Útiles de Artisan y NPM](https://github.com/frederickiribarren-dev/website-planner-event/wiki/Empezando-(Getting-Started))
 
 ### 2. Guía de Uso (Manual de Usuario)
 Cómo utilizar las principales funcionalidades de la plataforma.
