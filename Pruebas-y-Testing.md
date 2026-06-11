@@ -59,3 +59,46 @@ Nuestras pruebas deben ser independientes. Nos aseguramos de que el trait `Refre
 
 3. **Cobertura de Pruebas (Coverage):**
 Idealmente, cualquier nuevo controlador, Endpoint de API o Servicio crítico que agregues al proyecto debe ir acompañado de su respectivo Test de Integración.
+
+## Resultados de Pruebas
+
+| Tipo | Cantidad |
+|--------|----------|
+| Tests ejecutados | 37 |
+| Assertions | 84 |
+| Errors | 0 |
+| Failures | 0 |
+| Skipped | 0 |
+
+### Casos de prueba implementados
+
+#### Autenticación
+- Login screen can be rendered
+- Users can authenticate using the login screen
+- Users cannot authenticate with invalid password
+- Users can logout
+
+#### Verificación de correo
+- Email verification screen can be rendered
+- Email can be verified
+- Email is not verified with invalid hash
+
+#### Gestión de eventos
+- Authenticated user can create an event
+
+#### Lista de invitados
+- User can create a guest list and add a guest to it
+
+#### Lista de regalos
+- User can create a gift list with items from the catalog
+
+#### Perfil de usuario
+- Profile page is displayed
+- Profile information can be updated
+- User can delete their account
+
+<img width="1039" height="425" alt="image" src="https://github.com/user-attachments/assets/894b1268-40f3-40bc-8570-5bdf5f61da67" />
+<img width="1047" height="502" alt="image" src="https://github.com/user-attachments/assets/87af1ef2-de41-4e2f-a638-67a77306827d" />
+
+
+
