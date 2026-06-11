@@ -12,7 +12,7 @@ Utiliza los siguientes enlaces para navegar por las diferentes secciones de nues
 
 ### 1. Empezando (Getting Started)
 Todo lo que necesitas para levantar el proyecto en tu entorno local.
-* [Requisitos Previos y Entorno](wiki/Empezando (Getting Started))
+* [Requisitos Previos y Entorno](Empezando (Getting Started))
 * [Guía de Instalación Paso a Paso](wiki/Empezando (Getting Started))
 * [Configuración de Base de Datos y Variables de Entorno (.env)](wiki/Empezando (Getting Started))
 * [Comandos Útiles de Artisan y NPM](wiki/Empezando (Getting Started))
