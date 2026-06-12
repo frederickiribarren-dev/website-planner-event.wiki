@@ -58,7 +58,7 @@ Centralizar todo en una única plataforma donde los organizadores tienen el cont
 
 ## Equipo de Desarrollo
 
-Este proyecto ha sido desarrollado con ❤️ utilizando **Laravel 12** por:
+Este proyecto ha sido desarrollado utilizando **Laravel 12** por:
 * **Frederick Iribarren Barraza**
 * **Camila Meyer Zúñiga**
 * **Franco Zúñiga Martínez**
